@@ -1,3 +1,6 @@
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
  * Exercise (Chapter 1: Introduction to Java) — Strings and StringBuilder.
  *
@@ -25,7 +28,13 @@ public class FirstLetters {
      * @return the first character of each word, concatenated
      */
     public static String firstLetters(String words) {
-        // TODO: complete
-        return "";
+        StringBuilder sb = new StringBuilder();
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("(^|\\s)(\\S)").matcher(words);
+
+        while (matcher.find()) {
+            sb.append(matcher.group(2));
+        }
+
+        return sb.toString();
     }
 }
