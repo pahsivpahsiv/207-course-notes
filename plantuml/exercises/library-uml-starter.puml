@@ -23,23 +23,79 @@ hide empty members
 abstract class Item {
   - title : String
   - catalogueNumber : String
+  - loanPeriodDays : int
+  - borrowedBy : Member
   + getTitle() : String
   + getCatalogueNumber() : String
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + borrow(member : Member) : boolean
+  + returnItem() : void
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class Book {
+  + Book()
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class DVD {
+  + DVD()
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class ReferenceOnlyItem {
+  + ReferenceOnlyItem()
+}
 
-' TODO: add the arrows between all of your types.
+abstract class Person {
+  - name : String
+  + getName() : String
+}
 
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + login(memberNumber : String) : boolean
+  + placeHold(item : Item) : Hold
+  + addLateFee(amount : double) : void
+  + payLateFee(amount : double) : void
+}
+
+class Librarian {
+  + addItem(item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Hold {
+  - placedOn : LocalDate
+  - active : boolean
+  + Hold(member : Member, item : Item)
+  + isActive() : boolean
+}
+
+class Library {
+  - items : List<Item>
+  - members : List<Member>
+  - librarians : List<Librarian>
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+  + placeHold(member : Member, item : Item) : Hold
+}
+
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceOnlyItem
+Borrowable <|.. Book
+Borrowable <|.. DVD
+
+Person <|-- Member
+Person <|-- Librarian
+
+Member "1" -- "*" Hold : places >
+Hold "*" -- "1" Item : is for >
+Item "0..1" -- "0..1" Member : borrowed by >
+
+Library "1" o-- "*" Item : catalogue
+Library "1" o-- "*" Person : knows
 @enduml
